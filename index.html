@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>흔들리지 않는다 · 리플 신념 보드</title>
+<!-- @build 20260613 v2 · 업비트 보유자산 클론 통합 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#14110c;          /* deep espresso */
+  --bg2:#1c170f;         /* panel */
+  --bg3:#241d13;         /* raised */
+  --line:#392f20;
+  --line2:#4d3f29;
+  --gold:#d4a548;        /* aged gold — value & patience */
+  --gold-2:#ecc97f;
+  --cream:#efe7d6;       /* primary text */
+  --muted:#a8967a;       /* secondary */
+  --faint:#76674f;       /* tertiary */
+  --calm:#8fae74;        /* gentle growth */
+  --warn:#c47159;        /* muted terracotta — the danger of leverage */
+  --serif-en:"Cormorant Garamond",serif;
+  --serif-ko:"Nanum Myeongjo",serif;
+  --sans:"Pretendard","Pretendard Variable",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:
+    radial-gradient(900px 540px at 78% -8%,rgba(212,165,72,.10),transparent 60%),
+    radial-gradient(700px 500px at -5% 8%,rgba(143,174,116,.05),transparent 55%),
+    var(--bg);
+  color:var(--cream);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+  overflow-x:hidden;
+}
+.wrap{max-width:920px;margin:0 auto;padding:0 22px}
+.gold{color:var(--gold)}
+.serif{font-family:var(--serif-ko)}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+
+/* ---------- top nav ---------- */
+.nav{position:sticky;top:0;z-index:30;backdrop-filter:blur(12px);
+  background:linear-gradient(180deg,rgba(20,17,12,.92),rgba(20,17,12,.55));
+  border-bottom:1px solid var(--line)}
+.nav-in{max-width:920px;margin:0 auto;padding:13px 22px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:10px;font-family:var(--serif-ko);font-weight:800;font-size:15px;letter-spacing:.02em}
+.seal{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;
+  font-family:var(--serif-en);font-style:italic;color:var(--gold);font-size:15px;flex:none}
+.nav-links{display:flex;gap:20px;font-size:12.5px;color:var(--muted)}
+.nav-links a{position:relative;transition:.2s}
+.nav-links a:hover{color:var(--gold)}
+@media(max-width:640px){.nav-links{display:none}}
+
+/* ---------- hero ---------- */
+.hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;padding:70px 0 50px;position:relative}
+.eyebrow{font-family:var(--serif-en);font-style:italic;color:var(--gold);font-size:19px;letter-spacing:.04em;margin-bottom:18px}
+.hero h1{font-family:var(--serif-ko);font-weight:800;font-size:clamp(40px,8.5vw,78px);line-height:1.08;letter-spacing:-.01em}
+.hero h1 .em{color:var(--gold);position:relative}
+.hero p.lead{color:var(--muted);font-size:clamp(15px,2.4vw,18px);margin-top:24px;max-width:560px;line-height:1.75}
+.hero-stats{display:flex;gap:30px;margin-top:42px;flex-wrap:wrap}
+.hstat{}
+.hstat .n{font-family:var(--serif-en);font-size:34px;font-weight:600;color:var(--cream);line-height:1}
+.hstat .n .won{font-family:var(--sans);font-size:20px;color:var(--gold)}
+.hstat .l{font-size:11.5px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;margin-top:7px;font-family:var(--sans)}
+.scroll-cue{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);color:var(--faint);font-size:11px;letter-spacing:.2em;display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-cue .line{width:1px;height:34px;background:linear-gradient(var(--gold),transparent);animation:drop 2.4s ease-in-out infinite}
+@keyframes drop{0%,100%{opacity:.3;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.scroll-cue .line{animation:none}}
+
+/* section frame */
+section.block{padding:64px 0;border-top:1px solid var(--line)}
+.sec-label{font-family:var(--serif-en);font-style:italic;color:var(--gold);font-size:16px;margin-bottom:8px}
+.sec-title{font-family:var(--serif-ko);font-weight:700;font-size:clamp(26px,4.5vw,38px);line-height:1.2;margin-bottom:14px}
+.sec-sub{color:var(--muted);font-size:14.5px;max-width:600px;line-height:1.7}
+
+/* ---------- creed (quotes) ---------- */
+.creed{display:flex;flex-direction:column;gap:0;margin-top:34px}
+.quote{padding:30px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:48px 1fr;gap:18px;align-items:start}
+.quote:last-child{border-bottom:none}
+.q-no{font-family:var(--serif-en);font-size:30px;color:var(--gold);opacity:.55;line-height:1;padding-top:4px}
+.q-en{font-family:var(--serif-en);font-style:italic;font-size:clamp(20px,3.4vw,27px);font-weight:500;color:var(--cream);line-height:1.4}
+.q-ko{font-family:var(--serif-ko);font-size:15px;color:var(--muted);margin-top:12px;line-height:1.7}
+.q-note{font-size:12.5px;color:var(--gold);margin-top:12px;font-family:var(--sans);opacity:.9;
+  border-left:2px solid var(--gold);padding-left:11px}
+.creed-by{text-align:right;font-family:var(--serif-en);font-style:italic;color:var(--faint);font-size:16px;margin-top:24px}
+
+/* ---------- pause ritual ---------- */
+.pause-card{margin-top:30px;background:linear-gradient(160deg,var(--bg2),rgba(28,23,15,.4));
+  border:1px solid var(--line2);border-radius:20px;padding:38px 34px;text-align:center;position:relative;overflow:hidden}
+.pause-card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 200px at 50% 0%,rgba(196,113,89,.12),transparent 70%)}
+.pause-card .ic{font-size:34px;margin-bottom:14px}
+.pause-card h3{font-family:var(--serif-ko);font-weight:700;font-size:23px;margin-bottom:10px;position:relative}
+.pause-card p{color:var(--muted);font-size:14px;max-width:440px;margin:0 auto 26px;position:relative;line-height:1.7}
+.btn-pause{position:relative;font-family:var(--sans);font-weight:700;font-size:15px;color:var(--bg);
+  background:linear-gradient(135deg,var(--gold-2),var(--gold));border:none;border-radius:13px;
+  padding:15px 30px;cursor:pointer;transition:.2s;box-shadow:0 8px 28px rgba(212,165,72,.25)}
+.btn-pause:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(212,165,72,.35)}
+
+/* breathing overlay */
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(12,10,7,.97);backdrop-filter:blur(8px);
+  display:none;flex-direction:column;align-items:center;justify-content:center;padding:26px;text-align:center}
+.overlay.on{display:flex}
+.breathe{width:200px;height:200px;border-radius:50%;border:1.5px solid var(--gold);
+  display:grid;place-items:center;margin-bottom:36px;position:relative;
+  background:radial-gradient(circle,rgba(212,165,72,.12),transparent 70%);
+  animation:breathe 8s ease-in-out infinite}
+.breathe::after{content:"";position:absolute;inset:-16px;border-radius:50%;border:1px solid rgba(212,165,72,.2);animation:breathe 8s ease-in-out infinite}
+.breathe .bt{font-family:var(--serif-ko);color:var(--gold-2);font-size:17px}
+@keyframes breathe{0%,100%{transform:scale(.78)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.breathe,.breathe::after{animation:none}}
+.ov-quote{font-family:var(--serif-en);font-style:italic;font-size:clamp(19px,3.6vw,26px);color:var(--cream);max-width:560px;line-height:1.45;margin-bottom:14px;min-height:64px}
+.ov-ko{font-family:var(--serif-ko);color:var(--muted);font-size:14.5px;max-width:500px;margin-bottom:30px}
+.ov-stat{background:var(--bg3);border:1px solid var(--line2);border-radius:14px;padding:18px 24px;margin-bottom:30px;max-width:480px}
+.ov-stat .big{font-family:var(--serif-en);font-size:22px;color:var(--gold);margin-bottom:4px}
+.ov-stat .small{font-size:13px;color:var(--muted);line-height:1.6}
+.ov-close{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--bg);background:var(--cream);
+  border:none;border-radius:13px;padding:14px 34px;cursor:pointer;transition:.2s}
+.ov-close:hover{background:var(--gold-2)}
+.ov-skip{margin-top:16px;color:var(--faint);font-size:12px;cursor:pointer;text-decoration:underline;background:none;border:none;font-family:var(--sans)}
+
+/* ---------- panels / inputs ---------- */
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:28px;margin-top:30px}
+.field-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.field label{display:block;font-size:11.5px;color:var(--faint);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px}
+.field input{width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:11px;
+  padding:12px 14px;color:var(--cream);font-family:var(--sans);font-size:16px;outline:none;transition:.18s}
+.field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,165,72,.13)}
+.slider-row{margin-top:22px}
+.slider-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.slider-top .lab{font-size:13px;color:var(--muted)}
+.slider-top .val{font-family:var(--serif-en);font-size:24px;color:var(--gold)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;
+  background:var(--line2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+  background:var(--gold);cursor:pointer;box-shadow:0 0 0 4px rgba(212,165,72,.18);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 7px rgba(212,165,72,.22)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border:none;border-radius:50%;background:var(--gold);cursor:pointer}
+
+/* sim result */
+.sim-headline{margin-top:30px;text-align:center;padding:26px;background:var(--bg3);border:1px solid var(--line2);border-radius:16px}
+.sim-headline .k{font-size:12.5px;color:var(--faint);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px}
+.sim-headline .v{font-family:var(--serif-en);font-size:clamp(34px,7vw,56px);font-weight:600;color:var(--gold-2);line-height:1}
+.sim-headline .v .unit{font-family:var(--sans);font-size:20px;color:var(--muted)}
+.sim-headline .sub{color:var(--muted);font-size:13.5px;margin-top:12px}
+.chart-box{height:260px;position:relative;margin-top:28px}
+.chart-box canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+
+/* scenario ladder */
+.ladder{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.rung{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;
+  background:var(--bg3);border:1px solid var(--line);border-radius:13px;padding:15px 18px;transition:.2s;position:relative;overflow:hidden}
+.rung .fill{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(212,165,72,.14),rgba(212,165,72,.02));z-index:0}
+.rung>*{position:relative;z-index:1}
+.rung .info .nm{font-weight:700;font-size:14.5px}
+.rung .info .px{font-size:12.5px;color:var(--muted);font-family:var(--sans);margin-top:3px}
+.rung .info .tag{font-size:10.5px;color:var(--faint);margin-top:4px}
+.rung .amt{font-family:var(--serif-en);font-size:22px;color:var(--gold-2);text-align:right;white-space:nowrap}
+.rung.dream{border-color:var(--gold);box-shadow:0 0 0 1px rgba(212,165,72,.25) inset}
+.rung.dream .info .nm{color:var(--gold-2)}
+
+/* horizon / fib */
+.fib-wrap{margin-top:30px}
+.fib-bar{display:flex;flex-direction:column-reverse;gap:2px;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.fib-level{display:flex;justify-content:space-between;align-items:center;padding:13px 18px;font-size:13.5px;position:relative}
+.fib-level .pl{font-family:var(--serif-en);font-size:17px}
+.fib-level .nm{font-weight:600}
+.fib-level .sub{font-size:11px;opacity:.8;margin-left:8px;font-weight:400}
+.lv0{background:rgba(143,174,116,.10)} .lv1{background:rgba(212,165,72,.08)}
+.lv2{background:rgba(212,165,72,.14)} .lv3{background:rgba(212,165,72,.2)}
+.lv4{background:rgba(236,201,127,.28)}
+
+/* note / disclaimer */
+.honest{margin-top:24px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  background:rgba(196,113,89,.05);font-size:12.5px;color:var(--muted);line-height:1.7}
+.honest b{color:var(--warn)}
+footer{border-top:1px solid var(--line);padding:40px 0 60px;text-align:center}
+footer .f-quote{font-family:var(--serif-en);font-style:italic;color:var(--gold);font-size:18px;max-width:540px;margin:0 auto 10px;line-height:1.4}
+footer .f-sub{color:var(--faint);font-size:12px;font-family:var(--sans)}
+
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .panel{padding:20px}
+  .quote{grid-template-columns:1fr;gap:6px}
+  .q-no{display:none}
+  .hero-stats{gap:22px}
+}
+
+/* nav upbit link accent */
+.nav-upbit{color:var(--gold)!important;font-weight:700}
+.nav-upbit:hover{color:var(--gold-2)!important}
+
+/* =========================================================
+   UPBIT CLONE SCREEN  — faithful reproduction
+   ========================================================= */
+#upbitScreen{
+  position:fixed;inset:0;z-index:200;display:none;
+  background:#fff;color:#222;overflow-y:auto;
+  font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Malgun Gothic",
+    "Apple SD Gothic Neo",sans-serif;
+  line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+#upbitScreen.on{display:block;animation:ubFade .25s ease}
+@keyframes ubFade{from{opacity:0}to{opacity:1}}
+#upbitScreen *{box-sizing:border-box}
+
+/* color vars */
+#upbitScreen{
+  --ub-navy:#093687; --ub-up:#c84a31; --ub-down:#1763b6;
+  --ub-line:#ededed; --ub-line2:#f4f4f4; --ub-gray:#8c8c8c; --ub-txt:#1b1b1b;
+  --ub-green:#a3c552;
+}
+#upbitScreen .ub-up{color:var(--ub-up)} #upbitScreen .ub-down{color:var(--ub-down)}
+
+/* return button */
+.ub-return{
+  position:fixed;top:11px;right:240px;z-index:210;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.4);
+  color:#fff;font-size:12.5px;font-weight:600;padding:7px 14px;border-radius:6px;
+  cursor:pointer;backdrop-filter:blur(4px);transition:.15s;
+}
+.ub-return:hover{background:rgba(255,255,255,.26)}
+
+/* header */
+.ub-top{height:56px;background:var(--ub-navy);display:flex;align-items:center;
+  padding:0 28px;gap:34px;position:sticky;top:0;z-index:5}
+.ub-logo{color:#fff;font-size:23px;font-weight:800;font-style:italic;letter-spacing:-.5px}
+.ub-logo i{font-style:italic;color:#fff}
+.ub-nav{display:flex;gap:28px;flex:1}
+.ub-nav a{color:#cdd7ee;text-decoration:none;font-size:15px;font-weight:600;
+  display:flex;align-items:center;gap:3px;position:relative}
+.ub-nav a.active{color:#fff}
+.ub-nav a .ndot{width:5px;height:5px;border-radius:50%;background:#ff5a5a;
+  position:absolute;top:-2px;right:-8px}
+.ub-biz{border:1px solid #5e79bd;border-radius:5px;padding:5px 11px;color:#fff;
+  font-weight:800;font-style:italic;font-size:14px}
+.ub-util{display:flex;align-items:center;gap:22px;color:#c7d2ec;font-size:13px}
+.ub-util .u{display:flex;align-items:center;gap:5px;cursor:pointer}
+.ub-util .clock{color:#fff;font-weight:600}
+
+/* body grid */
+.ub-body{display:flex;max-width:1680px;margin:0 auto}
+.ub-main{flex:1;min-width:0}
+.ub-side{width:430px;border-left:1px solid var(--ub-line);flex:none}
+
+/* notice */
+.ub-notice{display:flex;align-items:center;gap:9px;padding:17px 24px;
+  border-bottom:1px solid var(--ub-line);font-size:14px;color:#333}
+.ub-notice .nic{color:var(--ub-up);font-weight:700;flex:none}
+.ub-notice .nx{margin-left:auto;color:#bbb;cursor:pointer;font-size:15px;flex:none}
+
+/* tabs */
+.ub-tabs{display:flex;border-bottom:1px solid var(--ub-line)}
+.ub-tabs div{flex:1;text-align:center;padding:19px 0;font-size:16px;font-weight:700;
+  color:#a0a0a0;cursor:pointer}
+.ub-tabs div.active{color:#1b1b1b;box-shadow:inset 0 -3px 0 var(--ub-navy)}
+
+/* summary */
+.ub-summary{display:flex;padding:34px 30px 22px;border-bottom:1px solid var(--ub-line);gap:20px}
+.ub-sum-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:26px 30px;align-content:start}
+.ub-cell{display:flex;align-items:baseline}
+.ub-cell .lbl{width:108px;color:#555;font-size:14px;flex:none}
+.ub-cell .val{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.ub-cell .val.big{font-size:23px}
+.ub-cell .unit{font-size:12px;color:#9a9a9a;margin-left:5px}
+
+.ub-chart{width:340px;flex:none;display:flex;flex-direction:column;align-items:center;
+  position:relative}
+.ub-legend{align-self:flex-start;display:flex;align-items:center;gap:9px;font-size:13px;
+  color:#444;margin:2px 0 14px 6px}
+.ub-legend .d{width:9px;height:9px;border-radius:50%;background:var(--ub-green)}
+.ub-legend b{font-weight:700;margin-left:auto}
+.ub-donut{width:196px;height:196px;position:relative}
+.ub-donut .c{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center}
+.ub-donut .c .t{font-size:12.5px;color:#777;line-height:1.35}
+.ub-donut .c .p{font-size:19px;font-weight:700;color:#222;margin-top:5px}
+.ub-refresh{position:absolute;top:0;right:8px;width:34px;height:34px;border:1px solid var(--ub-line);
+  border-radius:6px;background:#fff;cursor:pointer;font-size:16px;color:#666;
+  display:flex;align-items:center;justify-content:center;transition:.15s}
+.ub-refresh:hover{background:#f7f7f7}
+.ub-refresh.spin svg{animation:ubSpin .6s linear}
+@keyframes ubSpin{to{transform:rotate(360deg)}}
+
+/* deposit promo */
+.ub-promo{display:flex;align-items:center;padding:20px 30px;border-bottom:8px solid #f5f6f8}
+.ub-promo .t{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.ub-promo .q{color:#cfcfcf;margin-left:5px;font-size:14px}
+.ub-promo .b{margin-left:auto;background:var(--ub-navy);color:#fff;border:none;border-radius:6px;
+  padding:13px 24px;font-size:14px;font-weight:700;cursor:pointer}
+
+/* asset list */
+.ub-lhead{display:flex;align-items:center;padding:24px 30px 14px}
+.ub-lhead h3{font-size:18px;font-weight:700}
+.ub-lhead .hide{margin-left:auto;font-size:13px;color:#555;display:flex;align-items:center;gap:7px;cursor:pointer}
+.ub-lhead .hide .muted{color:#aaa}
+.ub-table{width:100%;border-collapse:collapse}
+.ub-table thead th{font-size:12px;color:#8c8c8c;font-weight:400;padding:13px 24px;
+  border-top:1px solid var(--ub-line);border-bottom:1px solid var(--ub-line);text-align:right;white-space:nowrap}
+.ub-table thead th:first-child{text-align:left}
+.ub-table tbody td{padding:20px 24px;border-bottom:1px solid var(--ub-line);text-align:right;
+  font-size:14px;vertical-align:middle}
+.ub-table tbody td:first-child{text-align:left}
+.ub-table tbody tr:hover{background:#fbfcfd}
+.ub-coin{display:flex;align-items:center;gap:11px}
+.ub-coin .ico{width:32px;height:32px;flex:none}
+.ub-coin .nm b{font-size:14.5px;font-weight:700} .ub-coin .nm span{display:block;color:#9a9a9a;font-size:12px;margin-top:1px}
+.ub-sub{display:block;color:#9a9a9a;font-size:11px;margin-top:2px}
+.ub-edit{color:#1261c4;font-size:11px;text-decoration:underline;cursor:pointer}
+.ub-num{font-weight:600;letter-spacing:-.2px}
+.ub-order{border:1px solid #d8d8d8;border-radius:6px;padding:9px 18px;background:#fff;
+  cursor:pointer;font-size:13px;color:#333}
+.ub-order:hover{background:#f6f6f6}
+
+/* side */
+.ub-ssearch{display:flex;align-items:center;gap:8px;padding:18px 16px;border-bottom:1px solid var(--ub-line)}
+.ub-ssearch input{flex:1;border:none;outline:none;font-size:14px;color:#333;background:transparent}
+.ub-ssearch .i{color:#aaa;font-size:15px;cursor:pointer}
+.ub-stabs{display:flex;border-bottom:1px solid var(--ub-line)}
+.ub-stabs div{flex:1;text-align:center;padding:15px 0;font-size:14px;font-weight:700;color:#a0a0a0;cursor:pointer}
+.ub-stabs div.active{color:#1261c4;box-shadow:inset 0 -2px 0 #1261c4}
+.ub-stable{width:100%;border-collapse:collapse}
+.ub-stable th{font-size:11px;color:#9a9a9a;font-weight:400;padding:11px 14px;border-bottom:1px solid var(--ub-line);text-align:right}
+.ub-stable th:first-child{text-align:left}
+.ub-stable td{padding:14px;border-bottom:1px solid #f3f3f3;font-size:12px;text-align:right;vertical-align:middle}
+.ub-stable td:first-child{text-align:left}
+.ub-scoin{display:flex;align-items:center;gap:8px}
+.ub-scoin .ico{width:22px;height:22px;flex:none}
+.ub-scoin b{font-size:13px;font-weight:700}
+.ub-samt b{font-size:13px;font-weight:600} .ub-samt span{display:block;color:#9a9a9a;font-size:11px;margin-top:2px}
+.ub-snote{display:flex;align-items:center;gap:7px;padding:16px 14px;color:#888;font-size:11px}
+.ub-snote .det{margin-left:auto;border:1px solid var(--ub-line);border-radius:5px;padding:7px 11px;cursor:pointer}
+
+@media(max-width:1180px){.ub-side{display:none}}
+@media(max-width:760px){
+  .ub-nav,.ub-util,.ub-biz{display:none}
+  .ub-summary{flex-direction:column}
+  .ub-chart{width:100%}
+  .ub-sum-grid{grid-template-columns:1fr;gap:18px}
+  .ub-return{right:14px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="nav-in">
+    <div class="nav-brand"><span class="seal">P</span>흔들리지 않는다</div>
+    <div class="nav-links">
+      <a href="#creed">5가지 원칙</a>
+      <a href="#pause">멈춤</a>
+      <a href="#sim">적립 시뮬레이션</a>
+      <a href="#horizon">지평선</a>
+      <a href="#" id="navUpbit" class="nav-upbit">업비트 보유자산 ↗</a>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow reveal">For the patient.</div>
+    <h1 class="reveal">나는 <span class="em">선물</span>에<br>흔들리지 않는다.</h1>
+    <p class="lead reveal">레버리지는 시간을 압축해 인내를 청산으로 바꾼다. 나는 시간을 내 편으로 둔다. 하루에 한 걸음씩, 리플을 모은다. 가격을 좇지 않고, 수량을 쌓는다.</p>
+    <div class="hero-stats reveal">
+      <div class="hstat"><div class="n" id="hHold">―</div><div class="l">현재 보유 (XRP)</div></div>
+      <div class="hstat"><div class="n"><span id="hValue">₩―</span></div><div class="l">평가 금액</div></div>
+      <div class="hstat"><div class="n" id="hDays">―<span style="font-size:18px;color:var(--muted)">일</span></div><div class="l">버텨온 시간</div></div>
+    </div>
+    <div class="scroll-cue"><span>SCROLL</span><span class="line"></span></div>
+  </section>
+
+  <!-- HOLDINGS SETUP -->
+  <section class="block" id="me">
+    <div class="sec-label reveal">My ground</div>
+    <h2 class="sec-title reveal">내 자리부터 정한다</h2>
+    <p class="sec-sub reveal">지금 가진 수량과 시작한 날을 적어두면, 위의 숫자와 멈춤 의식이 당신의 실제 여정을 말해준다. (브라우저에 저장 — XRP DESK 대시보드와 공유)</p>
+    <div class="panel reveal">
+      <div class="field-row">
+        <div class="field"><label>보유 수량 (XRP)</label><input id="inQty" type="number" inputmode="decimal" placeholder="0" step="any"></div>
+        <div class="field"><label>평균 매입가 (KRW · 선택)</label><input id="inAvg" type="number" inputmode="decimal" placeholder="선택" step="any"></div>
+        <div class="field"><label>리플 시작일</label><input id="inDate" type="date"></div>
+      </div>
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-pause" style="font-size:13.5px;padding:12px 22px" id="btnSaveMe">저장</button>
+        <span id="liveNote" style="align-self:center;font-size:12.5px;color:var(--faint)"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREED -->
+  <section class="block" id="creed">
+    <div class="sec-label reveal">The Creed</div>
+    <h2 class="sec-title reveal">흔들릴 때 읽는 5가지</h2>
+    <p class="sec-sub reveal">워런 버핏이 60년 동안 지킨 원칙. 선물 버튼 위에 손이 갈 때, 여기 두 번째와 다섯 번째를 다시 읽는다.</p>
+    <div class="creed">
+      <div class="quote reveal">
+        <div class="q-no">01</div>
+        <div>
+          <div class="q-en">"Be fearful when others are greedy, and greedy when others are fearful."</div>
+          <div class="q-ko">남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워라.</div>
+        </div>
+      </div>
+      <div class="quote reveal">
+        <div class="q-no">02</div>
+        <div>
+          <div class="q-en">"Price is what you pay. Value is what you get."</div>
+          <div class="q-ko">가격은 당신이 지불하는 것이고, 가치는 당신이 얻는 것이다.</div>
+          <div class="q-note">선물은 가격에 베팅한다. 나는 가치를 모은다. 화면의 빨강·초록은 가격일 뿐, 내 수량은 줄지 않는다.</div>
+        </div>
+      </div>
+      <div class="quote reveal">
+        <div class="q-no">03</div>
+        <div>
+          <div class="q-en">"Rule No. 1: Never lose money. Rule No. 2: Never forget Rule No. 1."</div>
+          <div class="q-ko">규칙 1번: 돈을 잃지 마라. 규칙 2번: 규칙 1번을 잊지 마라.</div>
+          <div class="q-note">레버리지 청산은 영구적 손실이다. 현물은 0이 되지 않는 한 회복의 기회를 남긴다.</div>
+        </div>
+      </div>
+      <div class="quote reveal">
+        <div class="q-no">04</div>
+        <div>
+          <div class="q-en">"It's far better to buy a wonderful company at a fair price than a fair company at a wonderful price."</div>
+          <div class="q-ko">평범한 회사를 싸게 사는 것보다, 훌륭한 자산을 적정 가격에 사는 편이 훨씬 낫다.</div>
+        </div>
+      </div>
+      <div class="quote reveal">
+        <div class="q-no">05</div>
+        <div>
+          <div class="q-en">"The stock market is a device for transferring money from the impatient to the patient."</div>
+          <div class="q-ko">시장은 성급한 사람의 돈을 인내심 있는 사람에게 옮기는 장치다.</div>
+          <div class="q-note">선물판의 90%는 성급한 쪽이다. 나는 받는 쪽에 서 있겠다.</div>
+        </div>
+      </div>
+    </div>
+    <div class="creed-by reveal">— Warren Buffett</div>
+  </section>
+
+  <!-- PAUSE -->
+  <section class="block" id="pause">
+    <div class="sec-label reveal">The Pause</div>
+    <h2 class="sec-title reveal">손이 선물로 향할 때</h2>
+    <p class="sec-sub reveal">충동은 보통 90초면 지나간다. 누르기 전에, 먼저 한 번 멈춘다.</p>
+    <div class="pause-card reveal">
+      <div class="ic">🜂</div>
+      <h3>지금 선물하고 싶다</h3>
+      <p>괜찮다. 그 마음을 비난하지 않는다. 다만 버튼을 누르기 전에 8초만 호흡하자. 내가 무엇을 가졌고, 무엇을 잃을 수 있는지 다시 보자.</p>
+      <button class="btn-pause" id="btnPause">8초만 멈추기</button>
+    </div>
+  </section>
+
+  <!-- SIMULATION -->
+  <section class="block" id="sim">
+    <div class="sec-label reveal">The Long Game</div>
+    <h2 class="sec-title reveal">하루 10개씩 모으면</h2>
+    <p class="sec-sub reveal">내가 통제할 수 있는 건 가격이 아니라 <b style="color:var(--cream)">수량</b>이다. 매일 꾸준히 쌓을 때 시간이 무엇을 만드는지 직접 움직여 보자.</p>
+
+    <div class="panel reveal">
+      <div class="slider-row">
+        <div class="slider-top"><span class="lab">하루 적립 수량</span><span class="val"><span id="vDaily">10</span> XRP</span></div>
+        <input type="range" id="sDaily" min="1" max="50" value="10" step="1">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><span class="lab">적립 기간</span><span class="val"><span id="vYears">10</span> 년</span></div>
+        <input type="range" id="sYears" min="1" max="20" value="10" step="1">
+      </div>
+      <div class="slider-row">
+        <div class="slider-top"><span class="lab">쉬는 날 제외 — 주 적립 일수</span><span class="val"><span id="vDpw">7</span> 일/주</span></div>
+        <input type="range" id="sDpw" min="1" max="7" value="7" step="1">
+      </div>
+
+      <div class="sim-headline">
+        <div class="k">기간 끝, 내가 쌓는 수량</div>
+        <div class="v"><span id="totXrp">―</span> <span class="unit">XRP</span></div>
+        <div class="sub" id="simSub">시작 보유분 포함 · 매일의 작은 적립이 만드는 확실한 결과</div>
+      </div>
+
+      <div class="chart-box"><canvas id="growthChart"></canvas></div>
+    </div>
+
+    <h3 style="font-family:var(--serif-ko);font-weight:700;font-size:21px;margin-top:40px" class="reveal">그때, 가격 시나리오별 결실</h3>
+    <p class="sec-sub reveal" style="margin-top:6px">아래 가격은 <b style="color:var(--cream)">예측이 아니라 가정</b>이다. 직접 바꿔서 당신만의 시나리오를 그려보라.</p>
+    <div class="ladder reveal" id="ladder"></div>
+  </section>
+
+  <!-- HORIZON / FIB -->
+  <section class="block" id="horizon">
+    <div class="sec-label reveal">The Horizon</div>
+    <h2 class="sec-title reveal">피보나치가 가리키는 곳</h2>
+    <p class="sec-sub reveal">기술적 분석가들은 장기 차트의 피보나치 확장으로 다음 사이클의 잠재 구간을 그린다. 아래는 흔히 인용되는 단계들이다. 위로 갈수록 가능성은 낮고, 시간은 길어진다.</p>
+    <div class="fib-wrap reveal">
+      <div class="fib-bar" id="fibBar"></div>
+    </div>
+    <div class="honest reveal">
+      <b>정직하게.</b> ₩50,000(약 $36)은 표준적인 단기 피보나치가 아니라, <b>여러 해에 걸친 초강세 사이클</b>을 가정한 장기 확장 목표다. 현재 다수 애널리스트의 2030년 전망은 대체로 $3~5 구간이며, 두 자리 달러는 소수의 강세론에 속한다. 이 보드의 목적은 ₩50,000을 약속하는 게 아니라, <b>그 숫자가 와도 안 와도 흔들리지 않는 적립 습관</b>을 지키는 것이다. 버핏의 두 번째 원칙처럼 — 가격은 지불하는 것, 가치는 얻는 것.
+    </div>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="f-quote reveal">"The stock market transfers money from the impatient to the patient."</div>
+    <div class="f-sub">흔들리지 않는다 · 리플 신념 보드 · 투자 권유가 아닌 개인 다짐 도구입니다.</div>
+  </div>
+</footer>
+
+<!-- BREATHING OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="breathe"><span class="bt" id="breatheText">들이쉬고</span></div>
+  <div class="ov-quote" id="ovQuote"></div>
+  <div class="ov-ko" id="ovKo"></div>
+  <div class="ov-stat">
+    <div class="big" id="ovBig">―</div>
+    <div class="small" id="ovSmall">선물 한 번의 청산은, 이 인내를 0으로 되돌릴 수 있다.</div>
+  </div>
+  <button class="ov-close" id="ovClose" style="display:none">다시 단단해졌다 →</button>
+  <button class="ov-skip" id="ovSkip">건너뛰기</button>
+</div>
+
+<!-- ========================= UPBIT CLONE SCREEN ========================= -->
+<div id="upbitScreen">
+  <button class="ub-return" id="ubReturn">← 신념 보드로</button>
+
+  <header class="ub-top">
+    <div class="ub-logo">UP<i>bit</i></div>
+    <nav class="ub-nav">
+      <a href="#">거래소</a>
+      <a href="#">입출금</a>
+      <a href="#" class="active">투자내역</a>
+      <a href="#">코인동향</a>
+      <a href="#">서비스 더보기 ▾<span class="ndot"></span></a>
+      <a href="#">투자 리그 ▾<span class="ndot"></span></a>
+    </nav>
+    <div class="ub-biz">UP<i>bit</i> Biz</div>
+    <div class="ub-util">
+      <span class="u clock">🕐 <span id="ubClock">--시 --분</span></span>
+      <span class="u">👤 My</span>
+      <span class="u">🎧 고객센터</span>
+      <span class="u">🌐 KO ▾</span>
+    </div>
+  </header>
+
+  <div class="ub-body">
+    <!-- MAIN -->
+    <main class="ub-main">
+      <div class="ub-notice">
+        <span class="nic">⚠ 공지</span>
+        <span>큐싱(QR코드 피싱) 피해 예방을 위한 업비트 이용 보안 유의사항 안내</span>
+        <span class="nx" onclick="this.parentElement.style.display='none'">✕</span>
+      </div>
+
+      <div class="ub-tabs">
+        <div class="active">보유자산</div><div>투자손익</div><div>거래내역</div>
+        <div>미체결</div><div>입출금대기</div><div>자동주문</div>
+      </div>
+
+      <div class="ub-summary">
+        <div class="ub-sum-grid">
+          <div class="ub-cell"><span class="lbl">보유 KRW</span><span class="val">0</span><span class="unit">KRW</span></div>
+          <div class="ub-cell"><span class="lbl">총 보유자산</span><span class="val big" id="ubTotalAsset">―</span><span class="unit">KRW</span></div>
+          <div class="ub-cell"><span class="lbl">총 매수</span><span class="val" id="ubTotalBuy">―</span><span class="unit">KRW</span></div>
+          <div class="ub-cell"><span class="lbl">총 평가손익</span><span class="val" id="ubTotalPL">―</span><span class="unit">KRW</span></div>
+          <div class="ub-cell"><span class="lbl">총 평가</span><span class="val" id="ubTotalEval">―</span><span class="unit">KRW</span></div>
+          <div class="ub-cell"><span class="lbl">총 평가수익률</span><span class="val" id="ubTotalRate">―</span><span class="unit">%</span></div>
+          <div class="ub-cell"><span class="lbl">주문가능</span><span class="val">0</span><span class="unit">KRW</span></div>
+          <div class="ub-cell"><span style="color:#aaa;font-size:12px">* 보유자산 유의사항 ⊙</span></div>
+        </div>
+
+        <div class="ub-chart">
+          <button class="ub-refresh" id="ubRefresh" title="새로고침">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+          </button>
+          <div class="ub-legend"><span class="d"></span> XRP <b>100.0%</b></div>
+          <div class="ub-donut">
+            <svg viewBox="0 0 42 42" width="196" height="196">
+              <circle cx="21" cy="21" r="15.9" fill="none" stroke="#a3c552" stroke-width="6"></circle>
+            </svg>
+            <div class="c"><div class="t">보유 비중<br>(%)</div><div class="p">100.0</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ub-promo">
+        <span class="t">넣어두면 연 2.1%씩 매일 쌓이는 예치금 이용료 받아요.</span><span class="q">⊙</span>
+        <button class="b">＋ KRW입금</button>
+      </div>
+
+      <div class="ub-lhead">
+        <h3>보유자산 목록</h3>
+        <label class="hide"><input type="checkbox" checked> 거래미지원/소액 자산 숨기기 <span class="muted">(평가금액 1만원 미만)</span></label>
+      </div>
+
+      <table class="ub-table">
+        <thead><tr>
+          <th>보유자산</th><th>보유수량</th><th>매수평균가 ▾</th><th>매수금액 ▾</th>
+          <th>평가금액 ▾</th><th>평가손익(%) ▾</th><th></th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="ub-coin">
+                <span class="ico" id="ubIcoMain"></span>
+                <div class="nm"><b>엑스알피(리플)</b><span>XRP</span></div>
+              </div>
+            </td>
+            <td><span class="ub-num" id="ubQty">―</span><span class="ub-sub">XRP</span></td>
+            <td><span class="ub-num" id="ubAvg">―</span> <span class="ub-sub">KRW</span><br><span class="ub-edit">수정됨</span></td>
+            <td><span class="ub-num" id="ubBuy">―</span> <span class="ub-sub">KRW</span></td>
+            <td><span class="ub-num" id="ubEval">―</span> <span class="ub-sub">KRW</span></td>
+            <td><span id="ubRate">―</span> %<br><span id="ubPL">―</span> <span class="ub-sub">KRW</span></td>
+            <td><button class="ub-order">주문 ▾</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+
+    <!-- SIDE -->
+    <aside class="ub-side">
+      <div class="ub-ssearch"><input placeholder="코인명/심볼검색"><span class="i">🔍</span><span class="i">⚙</span></div>
+      <div class="ub-stabs"><div>원화</div><div>BTC</div><div>USDT</div><div class="active">보유</div><div>관심</div></div>
+      <table class="ub-stable">
+        <thead><tr><th>코인명 ⇅</th><th>보유(평가금) ⇅</th><th>매수평균가 ⇅</th><th>수익률 ⇅</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="ub-scoin"><span class="ico" id="ubIcoSide"></span><b>XRP</b></div></td>
+            <td><div class="ub-samt"><b id="ubSideQty">―</b><span id="ubSideEval">―</span></div></td>
+            <td><span id="ubSideAvg">―</span> KRW</td>
+            <td><span id="ubSideRate">―</span><br><span id="ubSidePL">―</span></td>
+          </tr>
+          <tr>
+            <td><div class="ub-scoin"><span class="ico"><svg viewBox="0 0 32 32" width="22" height="22"><circle cx="16" cy="16" r="16" fill="#f4b62c"/><text x="16" y="21" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">W</text></svg></span><b>WIN</b></div></td>
+            <td><div class="ub-samt"><b>0.47038893</b><span>― KRW</span></div></td>
+            <td>― KRW</td><td>―</td>
+          </tr>
+          <tr>
+            <td><div class="ub-scoin"><span class="ico"><svg viewBox="0 0 32 32" width="22" height="22"><circle cx="16" cy="16" r="16" fill="#23292f"/><text x="16" y="21" font-size="10" font-weight="700" fill="#fff" text-anchor="middle">NFT</text></svg></span><b>APENFT</b></div></td>
+            <td><div class="ub-samt"><b>6,905,872.87297414</b><span>― KRW</span></div></td>
+            <td>― KRW</td><td>―</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="ub-snote">⚠ 보유코인 현황은 KRW 환산 추정값입니다.<span class="det">상세보기</span></div>
+    </aside>
+  </div>
+</div>
+
+
+<script>
+const $=s=>document.querySelector(s);
+const fmtKRW=n=>n==null?'₩―':'₩'+Math.round(n).toLocaleString('ko-KR');
+const fmtKRWshort=n=>{ if(n==null)return '₩―';
+  if(n>=1e8)return '₩'+(n/1e8).toFixed(n>=1e9?1:2)+'억';
+  if(n>=1e4)return '₩'+(n/1e4).toFixed(0)+'만';
+  return '₩'+Math.round(n).toLocaleString('ko-KR'); };
+const fmtN=(n,d=0)=>n==null?'―':Number(n).toLocaleString('ko-KR',{maximumFractionDigits:d});
+
+/* ---- shared store with XRP DESK ---- */
+const LS_KEY='xrpdesk_portfolio_v1';
+function load(){try{return JSON.parse(localStorage.getItem(LS_KEY))||{};}catch(e){return{};}}
+function save(o){try{localStorage.setItem(LS_KEY,JSON.stringify(Object.assign(load(),o)));}catch(e){}}
+const STATE={price:null};
+
+(function initMe(){
+  const s=load();
+  if(s.qty)$('#inQty').value=s.qty;
+  if(s.avg)$('#inAvg').value=s.avg;
+  if(s.startDate)$('#inDate').value=s.startDate;
+})();
+
+/* ---- live price (Upbit, KR-stable) ---- */
+async function loadPrice(){
+  try{
+    const r=await fetch('https://api.upbit.com/v1/ticker?markets=KRW-XRP',{cache:'no-store'});
+    const d=await r.json(); STATE.price=+d[0].trade_price;
+    $('#liveNote').textContent='현재가 '+fmtKRW(STATE.price)+' · 실시간';
+  }catch(e){ $('#liveNote').textContent='현재가를 못 불러왔어요. 시뮬레이션은 가정 가격으로 동작합니다.'; }
+  refreshHero(); buildLadder();
+  if(typeof renderUpbit==='function') renderUpbit();
+}
+
+function daysHeld(){
+  const s=load(); if(!s.startDate)return null;
+  const diff=(Date.now()-new Date(s.startDate))/864e5;
+  return Math.max(0,Math.floor(diff));
+}
+function refreshHero(){
+  const s=load(); const qty=+s.qty||0;
+  $('#hHold').textContent = qty? fmtN(qty,2) : '―';
+  if(qty && STATE.price){
+    const v=qty*STATE.price;
+    $('#hValue').innerHTML = '<span class="won">₩</span>'+Math.round(v).toLocaleString('ko-KR');
+  } else $('#hValue').textContent='₩―';
+  const dh=daysHeld();
+  $('#hDays').innerHTML = (dh!=null?dh:'―')+'<span style="font-size:18px;color:var(--muted)">일</span>';
+}
+$('#btnSaveMe').onclick=()=>{
+  save({qty:$('#inQty').value,avg:$('#inAvg').value,startDate:$('#inDate').value});
+  refreshHero(); buildLadder();
+  const b=$('#btnSaveMe'); b.textContent='저장됨 ✓'; setTimeout(()=>b.textContent='저장',1200);
+};
+['inQty','inAvg','inDate'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  save({qty:$('#inQty').value,avg:$('#inAvg').value,startDate:$('#inDate').value}); refreshHero();
+}));
+
+/* =========================================================
+   ACCUMULATION SIMULATION
+   ========================================================= */
+let growthChart=null;
+function startQty(){ return +load().qty||0; }
+function simParams(){
+  return { daily:+$('#sDaily').value, years:+$('#sYears').value, dpw:+$('#sDpw').value };
+}
+function totalAccumulated(){
+  const {daily,years,dpw}=simParams();
+  const perYear = daily*dpw*52; // approx
+  return startQty() + perYear*years;
+}
+function runSim(){
+  const {daily,years,dpw}=simParams();
+  $('#vDaily').textContent=daily; $('#vYears').textContent=years; $('#vDpw').textContent=dpw;
+  const perYear=daily*dpw*52;
+  const total=startQty()+perYear*years;
+  $('#totXrp').textContent=fmtN(total,0);
+  const addOnly=perYear*years;
+  $('#simSub').textContent = (startQty()>0?`시작 ${fmtN(startQty(),0)} XRP + `:'')+`${years}년간 ${fmtN(addOnly,0)} XRP 적립 (주 ${dpw}일 × 하루 ${daily}개)`;
+
+  // chart: cumulative qty month by month
+  const months=years*12;
+  const perMonth=perYear/12;
+  const labels=[],data=[];
+  for(let m=0;m<=months;m++){ labels.push(m); data.push(startQty()+perMonth*m); }
+  const ctx=$('#growthChart').getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,260);
+  g.addColorStop(0,'rgba(212,165,72,.28)'); g.addColorStop(1,'rgba(212,165,72,0)');
+  if(growthChart)growthChart.destroy();
+  growthChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:'#d4a548',
+    backgroundColor:g,fill:true,borderWidth:2.5,pointRadius:0,tension:.15}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{intersect:false,mode:'index'},
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1c170f',borderColor:'#4d3f29',borderWidth:1,
+        titleColor:'#a8967a',bodyColor:'#efe7d6',padding:10,
+        callbacks:{title:it=>`${Math.floor(it[0].label/12)}년 ${it[0].label%12}개월`,
+          label:c=>` ${fmtN(c.raw,0)} XRP`}}},
+      scales:{x:{grid:{display:false},ticks:{color:'#76674f',font:{size:10},maxTicksLimit:8,
+        callback:v=> v%12===0? (v/12)+'년':''}},
+        y:{position:'right',grid:{color:'rgba(57,47,32,.6)'},ticks:{color:'#76674f',font:{size:10},
+          callback:v=>fmtN(v,0)}}},animation:{duration:500}}});
+  buildLadder(total);
+}
+['sDaily','sYears','sDpw'].forEach(id=>$('#'+id).addEventListener('input',runSim));
+
+/* scenario ladder */
+function buildLadder(total){
+  if(total==null) total=totalAccumulated();
+  const cur=STATE.price||1500;
+  const scenarios=[
+    {nm:'현재가 유지', px:cur, tag:'오늘 가격 그대로'},
+    {nm:'전고점 부근 회복', px:5000, tag:'직전 사이클 상단권'},
+    {nm:'강세 사이클', px:20000, tag:'기관 채택 확대 가정'},
+    {nm:'피보 1.618 확장 · 꿈', px:50000, tag:'장기 초강세 시나리오', dream:true},
+  ];
+  const max=Math.max(...scenarios.map(s=>s.px*total))||1;
+  $('#ladder').innerHTML=scenarios.map(s=>{
+    const val=s.px*total; const w=Math.max(8,val/max*100);
+    return `<div class="rung ${s.dream?'dream':''}">
+      <div class="fill" style="width:${w}%"></div>
+      <div class="info"><div class="nm">${s.nm}</div>
+        <div class="px">XRP당 ${fmtKRW(s.px)} × ${fmtN(total,0)}개</div>
+        <div class="tag">${s.tag}</div></div>
+      <div class="amt">${fmtKRWshort(val)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   FIBONACCI HORIZON BAR
+   ========================================================= */
+function buildFib(){
+  const cur=STATE.price||1500;
+  const levels=[
+    {nm:'현재 구간', sub:'now', pl:fmtKRW(cur), cls:'lv0'},
+    {nm:'0.618 되돌림 매물대', sub:'단기 지지/저항', pl:'₩2,000~3,000', cls:'lv1'},
+    {nm:'1.0 · 전고점 회복', sub:'직전 사이클 고점권', pl:'₩4,000~5,000', cls:'lv2'},
+    {nm:'1.618 확장', sub:'강세 사이클 1차 목표', pl:'₩15,000~25,000', cls:'lv3'},
+    {nm:'2.618 확장 · 꿈', sub:'장기 초강세 · ₩50,000', pl:'₩50,000', cls:'lv4'},
+  ];
+  $('#fibBar').innerHTML=levels.map(l=>`
+    <div class="fib-level ${l.cls}">
+      <span class="nm">${l.nm}<span class="sub">${l.sub}</span></span>
+      <span class="pl gold">${l.pl}</span>
+    </div>`).join('');
+}
+
+/* =========================================================
+   BREATHING OVERLAY
+   ========================================================= */
+const PAUSE_LINES=[
+  {en:'"The stock market transfers money from the impatient to the patient."',ko:'시장은 성급한 사람의 돈을 인내하는 사람에게 옮긴다.'},
+  {en:'"Rule No.1: Never lose money."',ko:'규칙 1번 — 돈을 잃지 마라. 청산은 영구적이다.'},
+  {en:'"Price is what you pay. Value is what you get."',ko:'가격은 지불하는 것, 가치는 얻는 것. 내 수량은 줄지 않는다.'},
+  {en:'"Be greedy only when others are fearful."',ko:'탐욕은 남들이 두려워할 때만. 충동이 아니라.'},
+];
+let breatheTimer=null,closeTimer=null;
+function openPause(){
+  const ov=$('#overlay'); ov.classList.add('on');
+  const q=PAUSE_LINES[Math.floor(Math.random()*PAUSE_LINES.length)];
+  $('#ovQuote').textContent=q.en; $('#ovKo').textContent=q.ko;
+  // personal stat
+  const s=load(); const qty=+s.qty||0; const dh=daysHeld();
+  if(qty && STATE.price){
+    $('#ovBig').textContent=fmtN(qty,2)+' XRP · '+fmtKRW(qty*STATE.price);
+    $('#ovSmall').textContent=(dh!=null?`${dh}일 동안 지켜온 자리다. `:'')+'선물 한 번의 청산은 이 전부를 0으로 되돌릴 수 있다.';
+  } else {
+    $('#ovBig').textContent='수량을 지키는 사람';
+    $('#ovSmall').textContent='현물은 0이 되지 않는 한 회복의 기회를 남긴다. 레버리지는 그 기회마저 청산한다.';
+  }
+  // breathing text cycle + reveal close after 8s
+  $('#ovClose').style.display='none';
+  let phase=0; const phases=['들이쉬고','멈추고','내쉬고','멈추고'];
+  $('#breatheText').textContent=phases[0];
+  clearInterval(breatheTimer);
+  breatheTimer=setInterval(()=>{phase=(phase+1)%4;$('#breatheText').textContent=phases[phase];},2000);
+  clearTimeout(closeTimer);
+  closeTimer=setTimeout(()=>{ $('#ovClose').style.display='block'; },8000);
+}
+function closePause(){
+  $('#overlay').classList.remove('on');
+  clearInterval(breatheTimer); clearTimeout(closeTimer);
+}
+$('#btnPause').onclick=openPause;
+$('#ovClose').onclick=closePause;
+$('#ovSkip').onclick=closePause;
+
+/* =========================================================
+   REVEAL ON SCROLL
+   ========================================================= */
+const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.14});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* =========================================================
+   UPBIT CLONE — live render
+   ========================================================= */
+const UB_DEFAULT_QTY = 89265;     // 기본 보유수량
+const UB_DEFAULT_AVG = 1731.0;    // 기본 매수평균가
+const XRP_ICON = '<svg viewBox="0 0 32 32" width="100%" height="100%"><circle cx="16" cy="16" r="16" fill="#23292F"/><path fill="#fff" d="M23.07 8h2.89l-6.015 5.957a5.621 5.621 0 0 1-7.89 0L6.035 8H8.93l4.57 4.523a3.556 3.556 0 0 0 4.996 0L23.07 8zM8.895 24.563H6l6.055-5.993a5.621 5.621 0 0 1 7.89 0L26 24.563h-2.895l-4.607-4.56a3.556 3.556 0 0 0-4.996 0l-4.607 4.56z"/></svg>';
+
+function ubQty(){ const q=+load().qty; return q>0?q:UB_DEFAULT_QTY; }
+function ubAvg(){ const a=+load().avg; return a>0?a:UB_DEFAULT_AVG; }
+function ubWon(n){ return Math.round(n).toLocaleString('ko-KR'); }
+function ubSign(n){ return (n>=0?'+':'')+ubWon(n); }
+function ubQtyFmt(q){ return Number.isInteger(q)?q.toLocaleString('ko-KR')
+  :q.toLocaleString('ko-KR',{maximumFractionDigits:8}); }
+
+function renderUpbit(){
+  const qty=ubQty(), avg=ubAvg(), buy=qty*avg;
+  const price=STATE.price||UB_DEFAULT_AVG;
+  const ev=qty*price, pl=ev-buy, rate=buy?pl/buy*100:0;
+  const cls=pl>=0?'ub-up':'ub-down';
+  const set=(id,t,c)=>{const e=document.getElementById(id);if(e){e.textContent=t;if(c!==undefined)e.className=c;}};
+
+  set('ubTotalAsset',ubWon(ev)); set('ubTotalBuy',ubWon(buy)); set('ubTotalEval',ubWon(ev));
+  set('ubTotalPL',ubSign(pl),'val '+cls);
+  set('ubTotalRate',(rate>=0?'+':'')+rate.toFixed(2),'val '+cls);
+
+  set('ubQty',ubQtyFmt(qty)); set('ubAvg',avg.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}));
+  set('ubBuy',ubWon(buy)); set('ubEval',ubWon(ev));
+  set('ubRate',(rate>=0?'+':'')+rate.toFixed(2),cls); set('ubPL',ubSign(pl),cls);
+
+  set('ubSideQty',ubQtyFmt(qty)); set('ubSideEval',ubWon(ev)+' KRW');
+  set('ubSideAvg',avg.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1}));
+  set('ubSideRate',(rate>=0?'+':'')+rate.toFixed(2)+'%',cls); set('ubSidePL',ubSign(pl),cls);
+}
+
+// inject XRP icons once
+document.getElementById('ubIcoMain').innerHTML=XRP_ICON;
+document.getElementById('ubIcoSide').innerHTML=XRP_ICON;
+
+// upbit clock
+function ubTick(){
+  const d=new Date();
+  const el=document.getElementById('ubClock');
+  if(el) el.textContent=d.getHours()+'시 '+String(d.getMinutes()).padStart(2,'0')+'분';
+}
+
+let ubFastTimer=null;
+function openUpbit(){
+  document.getElementById('upbitScreen').classList.add('on');
+  document.body.style.overflow='hidden';
+  renderUpbit(); ubTick(); loadPrice();
+  clearInterval(ubFastTimer);
+  ubFastTimer=setInterval(()=>{ loadPrice(); },3000);  // 열려있는 동안 3초마다 갱신
+}
+function closeUpbit(){
+  document.getElementById('upbitScreen').classList.remove('on');
+  document.body.style.overflow='';
+  clearInterval(ubFastTimer);
+}
+document.getElementById('navUpbit').addEventListener('click',e=>{e.preventDefault();openUpbit();});
+document.getElementById('ubReturn').addEventListener('click',closeUpbit);
+document.getElementById('ubRefresh').addEventListener('click',function(){
+  this.classList.remove('spin'); void this.offsetWidth; this.classList.add('spin'); loadPrice();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeUpbit(); });
+setInterval(ubTick,10000);
+
+/* BOOT */
+buildFib(); runSim(); loadPrice();
+setInterval(loadPrice,15000);
+</script>
+</body>
+</html>
